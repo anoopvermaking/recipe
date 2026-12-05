@@ -380,7 +380,9 @@
     const plannedServings = Number(els.desired.value);
     const expectedEaters = Number(els.expectedEaters.value);
     try {
+      if (!els.expectedEaters.value.trim()) throw new RangeError("Expected eater count is required.");
       const estimate = window.RecipeMath.estimatePortions(plannedServings, expectedEaters);
+      els.expectedEaters.removeAttribute("aria-invalid");
       if (estimate.surplusServings > 0) {
         els.portionResult.textContent = "Planning signal: " + formatDecimal(estimate.surplusServings) + " possible surplus servings. Consider preparing fewer portions.";
         els.portionResult.dataset.state = "surplus";
@@ -390,10 +392,12 @@
       } else {
         els.portionResult.textContent = "Planning signal: planned servings match expected eaters.";
         els.portionResult.dataset.state = "balanced";
+      els.expectedEaters.removeAttribute("aria-invalid");
       }
     } catch (error) {
       els.portionResult.textContent = "Enter a valid expected eater count from 0 to 10000.";
       els.portionResult.dataset.state = "invalid";
+      els.expectedEaters.setAttribute("aria-invalid", "true");
     }
   }
   function loadPreset(key) {
@@ -540,13 +544,17 @@
     $("btn-format-mixed").addEventListener("click", () => {
       displayFormat = "mixed";
       $("btn-format-mixed").classList.add("active");
+      $("btn-format-mixed").setAttribute("aria-pressed", "true");
       $("btn-format-decimal").classList.remove("active");
+      $("btn-format-decimal").setAttribute("aria-pressed", "false");
       if (lastValidRecipe && hasCalculated) renderResults(lastValidRecipe);
     });
     $("btn-format-decimal").addEventListener("click", () => {
       displayFormat = "decimal";
       $("btn-format-decimal").classList.add("active");
+      $("btn-format-decimal").setAttribute("aria-pressed", "true");
       $("btn-format-mixed").classList.remove("active");
+      $("btn-format-mixed").setAttribute("aria-pressed", "false");
       if (lastValidRecipe && hasCalculated) renderResults(lastValidRecipe);
     });
     $("btn-estimate-portions").addEventListener("click", updatePortionEstimate);
