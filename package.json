@@ -2,14 +2,9 @@
   "name": "recipe-scaler",
   "version": "1.0.0",
   "private": true,
-  "description": "Accessible recipe scaling and portion planning to help prevent over-preparation.",
+  "description": "Offline-first recipe scaling and portion planning.",
   "scripts": {
-    "test": "jest --runInBand",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
+    "test": "node --test --experimental-test-coverage",
     "serve": "python -m http.server 5500"
-  },
-  "devDependencies": {
-    "jest": "^29.7.0"
   }
 }
