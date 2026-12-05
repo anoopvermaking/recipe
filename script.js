@@ -49,7 +49,7 @@
     ingredients: $("ingredients-container"), toast: $("toast"), empty: $("results-empty-state"),
     active: $("results-active-state"), actions: $("results-actions"), resultDish: $("res-dish-name"),
     factor: $("res-scale-factor"), origResult: $("res-orig-servings"), desiredResult: $("res-desired-servings"),
-    change: $("res-serving-change"), tbody: $("results-tbody"), tipsIcon: $("tips-icon-elem"), tipsTitle: $("tips-title-elem"),
+    change: $("res-serving-change"), tbody: $("results-tbody"), tipsIcon: $("tips-icon-elem"), tipsTitle: $("tips-title-elem"), expectedEaters: $("expected-eaters"), portionResult: $("portion-result"),
   };
 
   let displayFormat = "mixed";
@@ -109,6 +109,7 @@
       input.removeAttribute("aria-invalid");
     });
     document.querySelectorAll(".error-msg").forEach((message) => message.classList.remove("visible"));
+    document.querySelectorAll("[aria-describedby]").forEach((input) => input.removeAttribute("aria-describedby"));
   }
 
   function invalidate(input, errorId, message) {
@@ -294,7 +295,9 @@
   }
 
   function renderResults(recipe) {
-    const factor = recipe.desiredServings / recipe.originalServings;
+    // UI output uses the pure, unit-tested calculation core.
+    const calculation = window.RecipeMath.scaleRecipe(recipe);
+    const factor = calculation.factor;
     const changePercent = (factor - 1) * 100;
     els.resultDish.textContent = recipe.dishName;
     els.factor.textContent = `${factor.toFixed(2)}×`;
@@ -305,7 +308,7 @@
 
     const fragment = document.createDocumentFragment();
     recipe.ingredients.forEach((ingredient) => {
-      const scaled = ingredient.quantity * factor;
+      const scaled = calculation.ingredients[ingredient.index - 1].quantity;
       const tr = document.createElement("tr");
       const numberCell = document.createElement("td");
       numberCell.className = "td-num";
@@ -365,12 +368,38 @@
       return false;
     }
     renderResults(recipe);
+    updatePortionEstimate();
     hasCalculated = true;
     lastValidRecipe = recipe;
     if (showFeedback) showToast(`Recipe scaled for ${formatDecimal(recipe.desiredServings)} servings.`, "success");
     return true;
   }
 
+  function updatePortionEstimate() {
+    if (!els.expectedEaters || !els.portionResult) return;
+    const plannedServings = Number(els.desired.value);
+    const expectedEaters = Number(els.expectedEaters.value);
+    try {
+      if (!els.expectedEaters.value.trim()) throw new RangeError("Expected eater count is required.");
+      const estimate = window.RecipeMath.estimatePortions(plannedServings, expectedEaters);
+      els.expectedEaters.removeAttribute("aria-invalid");
+      if (estimate.surplusServings > 0) {
+        els.portionResult.textContent = "Planning signal: " + formatDecimal(estimate.surplusServings) + " possible surplus servings. Consider preparing fewer portions.";
+        els.portionResult.dataset.state = "surplus";
+      } else if (estimate.shortageServings > 0) {
+        els.portionResult.textContent = "Planning signal: " + formatDecimal(estimate.shortageServings) + " more servings may be needed.";
+        els.portionResult.dataset.state = "shortage";
+      } else {
+        els.portionResult.textContent = "Planning signal: planned servings match expected eaters.";
+        els.portionResult.dataset.state = "balanced";
+      els.expectedEaters.removeAttribute("aria-invalid");
+      }
+    } catch (error) {
+      els.portionResult.textContent = "Enter a valid expected eater count from 0 to 10000.";
+      els.portionResult.dataset.state = "invalid";
+      els.expectedEaters.setAttribute("aria-invalid", "true");
+    }
+  }
   function loadPreset(key) {
     const preset = PRESETS[key];
     if (!preset) {
@@ -515,15 +544,22 @@
     $("btn-format-mixed").addEventListener("click", () => {
       displayFormat = "mixed";
       $("btn-format-mixed").classList.add("active");
+      $("btn-format-mixed").setAttribute("aria-pressed", "true");
       $("btn-format-decimal").classList.remove("active");
+      $("btn-format-decimal").setAttribute("aria-pressed", "false");
       if (lastValidRecipe && hasCalculated) renderResults(lastValidRecipe);
     });
     $("btn-format-decimal").addEventListener("click", () => {
       displayFormat = "decimal";
       $("btn-format-decimal").classList.add("active");
+      $("btn-format-decimal").setAttribute("aria-pressed", "true");
       $("btn-format-mixed").classList.remove("active");
+      $("btn-format-mixed").setAttribute("aria-pressed", "false");
       if (lastValidRecipe && hasCalculated) renderResults(lastValidRecipe);
     });
+    $("btn-estimate-portions").addEventListener("click", updatePortionEstimate);
+    els.expectedEaters.addEventListener("input", updatePortionEstimate);
+    els.desired.addEventListener("input", updatePortionEstimate);
     $("btn-copy-recipe").addEventListener("click", copyRecipe);
     $("btn-print-recipe").addEventListener("click", () => {
       if (!lastValidRecipe || !hasCalculated) {
@@ -535,6 +571,7 @@
 
     // Start with the same sample recipe shown in the original version.
     loadPreset("pesto");
+    updatePortionEstimate();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

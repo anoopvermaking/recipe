@@ -1263,3 +1263,18 @@ body {
     color: #047857 !important;
   }
 }
+
+/* Portion-planning panel */
+.portion-planner { margin-top: 24px; }
+.portion-intro, .portion-disclaimer { color: var(--slate-600); font-size: .875rem; line-height: 1.55; }
+.portion-controls { display: flex; align-items: end; gap: 14px; flex-wrap: wrap; }
+.portion-controls .form-group { flex: 1 1 220px; margin-bottom: 0; }
+.portion-button { width: auto; min-height: 42px; }
+.portion-result { margin: 16px 0 8px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--primary-pale); color: var(--primary-deep); font-weight: 700; font-size: .9rem; }
+.portion-result[data-state="surplus"] { background: #FFF7ED; color: #9A3412; }
+.portion-result[data-state="shortage"] { background: #EFF6FF; color: #1D4ED8; }
+.portion-result[data-state="invalid"] { background: #FEF2F2; color: #991B1B; }
+.portion-disclaimer { font-size: .75rem; color: var(--slate-500); margin-bottom: 0; }
+:focus-visible { outline: 3px solid var(--primary-color); outline-offset: 3px; }
+@media (max-width: 580px) { .portion-controls { align-items: stretch; } .portion-button { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

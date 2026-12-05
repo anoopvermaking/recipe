@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recipe Scaler - Smart Recipe Calculator</title>
+    <title>Recipe Scaler — Smart Portion Planner</title>
     <meta
       name="description"
-      content="Scale recipe ingredient quantities effortlessly for any serving size with instant, precise calculations."
+      content="Scale recipes and plan portions to help prevent avoidable over-preparation."
     />
-    <meta property="og:title" content="Recipe Scaler - Smart Recipe Calculator" />
+    <meta property="og:title" content="Recipe Scaler — Smart Portion Planner" />
     <meta
       property="og:description"
-      content="Scale recipe ingredient quantities effortlessly for any serving size with instant, precise calculations."
+      content="Scale recipes and plan portions to help prevent avoidable over-preparation."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -49,11 +49,12 @@
           </div>
         </div>
 
-        <nav class="app-nav">
+        <nav class="app-nav" aria-label="Display preferences">
           <div class="theme-switcher" role="group" aria-label="Theme selection">
             <button
               type="button"
               class="theme-btn active"
+              aria-pressed="true"
               data-set-theme="green"
               title="Switch to Botanical Green Theme"
             >
@@ -82,9 +83,9 @@
           <span class="badge-dot"></span>
           Smart Recipe Calculator
         </div>
-        <h1 class="hero-title">Scale Recipes for Any Table</h1>
+        <h1 class="hero-title">Plan the right amount. Waste less.</h1>
         <p class="hero-subtitle">
-          Adjust ingredient quantities instantly to cook the perfect amount for any number of people.
+          Scale ingredients and compare planned portions with the number of people you expect to feed.
         </p>
 
         <!-- Quick Sample Recipe Loader -->
@@ -322,7 +323,7 @@
             <!-- Format toggle (Fractions vs Decimals) -->
             <div class="format-toolbar">
               <span class="toolbar-label">Quantity Display:</span>
-              <div class="toggle-group" role="radiogroup" aria-label="Quantity display format">
+              <div class="toggle-group" role="group" aria-label="Quantity display format">
                 <button type="button" class="btn-toggle active" aria-pressed="true" data-format="mixed" id="btn-format-mixed">
                   Fractions & Decimals
                 </button>
@@ -371,6 +372,25 @@
           </div>
         </section>
       </div>
+      <!-- Portion planning: a planning estimate, not a measurement of actual food waste -->
+      <section class="card portion-planner" aria-labelledby="portion-planner-heading">
+        <div class="card-header">
+          <div class="header-left">
+            <span class="card-icon card-icon-accent" aria-hidden="true">♻</span>
+            <h2 id="portion-planner-heading" class="card-title">Portion Planning Check</h2>
+          </div>
+        </div>
+        <p class="portion-intro">Compare the servings you plan to prepare with the number of people expected. This helps flag possible over-preparation before cooking.</p>
+        <div class="portion-controls">
+          <div class="form-group">
+            <label class="form-label" for="expected-eaters">Expected people eating</label>
+            <input class="form-control" id="expected-eaters" type="number" min="0" max="10000" step="any" value="8" inputmode="decimal" />
+          </div>
+          <button type="button" id="btn-estimate-portions" class="btn-primary portion-button">Check portion plan</button>
+        </div>
+        <p id="portion-result" class="portion-result" role="status" aria-live="polite">Enter the number of people expected, then check your portion plan.</p>
+        <p class="portion-disclaimer">Planning estimate only: surplus servings are not measured food waste. Actual leftovers depend on appetite, recipe yield and serving size.</p>
+      </section>
     </main>
 
     <!-- Footer -->
@@ -383,6 +403,7 @@
     </footer>
 
     <!-- Script loaded as deferred Vanilla JS -->
+    <script src="./recipe-math.js" defer></script>
     <script src="./script.js" defer></script>
   </body>
 </html>
